@@ -165,6 +165,22 @@ func TestVTTerminalResizeKeepsNoReflowPrimaryEncodable(t *testing.T) {
 	}
 }
 
+func TestVTTerminalResizeKeepsPrimaryHistoryEncodableUnderAlternate(t *testing.T) {
+	vt := newTestVTTerminalSize(t, 12, 3, vtTerminalOptions{})
+	defer vt.Close()
+
+	// With wraparound off, primary also resizes without reflow. The wide
+	// character occupies columns 10-11 of a row that has scrolled into
+	// history, so only a resize that walks every primary page can repair it
+	// while the alternate screen is active.
+	vt.Feed([]byte("\x1b[?7l\x1b[1;10H\xe5\x86\x99\r\n\r\n\r\n\r\n\x1b[?1049h"))
+	vt.Resize(10, 3)
+
+	if _, err := vt.encodeAtomicState(); err != nil {
+		t.Fatalf("encodeAtomicState after shrinking with a wide head in primary history: %v", err)
+	}
+}
+
 func FuzzVTStateRestore(f *testing.F) {
 	terminal, err := newVTTerminal(80, 24)
 	if errors.Is(err, ErrUnavailable) {
