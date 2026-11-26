@@ -223,15 +223,22 @@ func (r *QueryResponder) csiReply(sequence []byte) []byte {
 			return []byte("\x1b[?u")
 		}
 	case 'p':
-		// DECRQM: CSI ? Ps $ p. Report the mode as set; this covers the
-		// queries TUIs actually send (2004 bracketed paste, 2026
-		// synchronized output, focus/mouse modes).
+		// DECRQM: CSI ? Ps $ p. Report recognized modes as currently reset
+		// (Pm=2), except modes that default to set (7 auto-wrap, 25 cursor
+		// visible). Reporting Pm=1 ("already set") for mode 2026 makes
+		// Bubble Tea v2 / Ultraviolet TUIs disable synchronized output for
+		// the lifetime of the session.
 		if len(params) >= 2 && params[0] == '?' && params[len(params)-1] == '$' {
 			mode := params[1 : len(params)-1]
+			state := ";2$y"
+			switch string(mode) {
+			case "7", "25":
+				state = ";1$y"
+			}
 			reply := make([]byte, 0, len(mode)+6)
 			reply = append(reply, "\x1b[?"...)
 			reply = append(reply, mode...)
-			reply = append(reply, ";1$y"...)
+			reply = append(reply, state...)
 			return reply
 		}
 	case 't':

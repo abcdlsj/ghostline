@@ -35,8 +35,11 @@ func TestQueryResponderAnswersCapabilityQueries(t *testing.T) {
 	assertReplies(t, responder, []byte("\x1b[6n"), "\x1b[1;1R")
 	assertReplies(t, responder, []byte("\x1b[5n"), "\x1b[0n")
 	assertReplies(t, responder, []byte("\x1b[?u"), "\x1b[?u")
-	assertReplies(t, responder, []byte("\x1b[?2026$p"), "\x1b[?2026;1$y")
-	assertReplies(t, responder, []byte("\x1b[?2004$p"), "\x1b[?2004;1$y")
+	assertReplies(t, responder, []byte("\x1b[?2026$p"), "\x1b[?2026;2$y")
+	assertReplies(t, responder, []byte("\x1b[?2027$p"), "\x1b[?2027;2$y")
+	assertReplies(t, responder, []byte("\x1b[?2004$p"), "\x1b[?2004;2$y")
+	assertReplies(t, responder, []byte("\x1b[?7$p"), "\x1b[?7;1$y")
+	assertReplies(t, responder, []byte("\x1b[?25$p"), "\x1b[?25;1$y")
 	assertReplies(t, responder, []byte("\x1b]10;?\x1b\\"))
 	assertReplies(t, responder, []byte("\x1b]11;?\x07"))
 }
